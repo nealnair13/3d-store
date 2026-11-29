@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LayerForge 3D</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:#f5f7f8;
+color:#172b3b;
+font-family:Arial,sans-serif
+}
+
+header{
+background:#142b3b;
+color:white;
+padding:20px;
+display:flex;
+justify-content:space-between;
+align-items:center
+}
+
+header h2{margin:0}
+
+.hero{
+padding:55px 22px;
+background:linear-gradient(120deg,#142b3b,#27615a);
+color:white
+}
+
+.hero h1{font-size:45px;margin:10px 0}
+
+main{max-width:1000px;margin:auto;padding:22px}
+
+button{
+padding:12px 16px;
+border:0;
+border-radius:8px;
+background:#08796e;
+color:white;
+font-weight:bold;
+cursor:pointer
+}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.filters{
+display:flex;
+gap:8px;
+margin:18px 0;
+flex-wrap:wrap
+}
+
+.filters button{
+background:#dce5e8;
+color:#142b3b
+}
+
+.filters button.active{
+background:#142b3b;
+color:white
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+gap:15px
+}
+
+.product,.cart{
+background:white;
+border:1px solid #dce4e8;
+border-radius:12px;
+padding:16px
+}
+
+.product h3{margin:8px 0}
+
+.art{
+height:125px;
+display:grid;
+place-items:center;
+background:#eaf0f1;
+border-radius:8px;
+font-size:65px
+}
+
+.price{
+font-size:22px;
+color:#08796e;
+font-weight:bold
+}
+
+select,input,textarea{
+width:100%;
+padding:11px;
+margin:7px 0 12px;
+border:1px solid #bbcbd2;
+border-radius:7px;
+font-size:15px
+}
+
+label{
+font-weight:bold;
+font-size:13px;
+display:block
+}
+
+.cart{margin-top:25px}
+
+.item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid #ddd;
+padding:12px 0;
+gap:8px
+}
+
+.item button{
+padding:6px 10px;
+background:#dce5e8;
+color:#142b3b
+}
+
+.total{
+font-size:23px;
+font-weight:bold;
+margin:20px 0
+}
+
+.cash-notice{
+background:#fff4df;
+border:1px solid #e5bd70;
+border-radius:10px;
+padding:15px;
+margin:20px 0;
+color:#604b29
+}
+
+.cash-notice h3{
+margin:0 0 8px;
+color:#8a5700
+}
+
+.cash-notice p{margin:0;line-height:1.5}
+
+footer{
+background:#142b3b;
+color:white;
+text-align:center;
+padding:25px;
+margin-top:30px
+}
+
+@media(max-width:480px){
+.hero h1{font-size:36px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.product{padding:10px}
+.product h3{font-size:15px}
+.art{height:95px;font-size:48px}
+.item{flex-wrap:wrap}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>LayerForge <span style="color:#70e0c9">3D</span></h2>
+<button onclick="document.getElementById('cart').scrollIntoView()">
+Cart (<span id="count">0</span>)
+</button>
+</header>
+
+<section class="hero">
+<p>DESIGN · PRINT · CREATE</p>
+<h1>Imagination.<br>Made real.</h1>
+<p>Creative 3D printed dragons and fidgets. Choose your favorite design and color!</p>
+<button onclick="document.getElementById('catalog').scrollIntoView()">
+Shop collection
+</button>
+</section>
+
+<main>
+
+<h2 id="catalog">Our collection</h2>
+
+<div class="filters">
+<button class="active" onclick="filter('All',this)">All</button>
+<button onclick="filter('Dragons',this)">Dragons</button>
+<button onclick="filter('Fidgets',this)">Fidgets</button>
+</div>
+
+<div class="grid" id="products"></div>
+
+<section class="cart" id="cart">
+
+<h2>Your shopping cart</h2>
+
+<div id="items">Your cart is empty.</div>
+
+<div class="total">
+Total: $<span id="total">0.00</span>
+</div>
+
+<div class="cash-notice">
+<h3>💵 Cash Payments Only</h3>
+<p>
+Thank you for shopping with LayerForge 3D!
+At this time, we can only accept cash payments.
+Payment will be collected when your order is picked up or delivered.
+We do not currently accept credit cards or online payments.
+</p>
+</div>
+
+<h3>Customer details</h3>
+
+<form id="orderForm">
+
+<label>Your name</label>
+<input id="customer" required placeholder="Your name">
+
+<label>Your phone number</label>
+<input id="customerPhone" type="tel" required placeholder="Your contact number">
+
+<label>Special requests</label>
+<textarea id="notes" rows="3" placeholder="Custom colors or other requests"></textarea>
+
+<button type="submit" style="width:100%">
+SUBMIT ORDER VIA TEXT
+</button>
+
+</form>
+
+<p style="font-size:12px;color:#657782">
+Your messaging app will open with your order addressed to LayerForge 3D.
+Press Send to complete your order.
+No online payment is collected.
+</p>
+
+</section>
+</main>
+
+<footer>
+<h3>LayerForge 3D</h3>
+Creative prints. Endless possibilities.
+</footer>
+
+<script>
+
+const BUSINESS_PHONE="+19167154684";
+
+const products=[
+
+{id:1,name:"Crystal Dragon",cat:"Dragons",price:15,emoji:"🐉",twoColors:true},
+
+{id:2,name:"Mini Flexi Dragon",cat:"Dragons",price:8,emoji:"🐲"},
+
+{id:3,name:"Single Color Crystal Dragon",cat:"Dragons",price:22,emoji:"🐉"},
+
+{id:4,name:"Infinity Cube",cat:"Fidgets",price:8,emoji:"🧊"},
+
+{id:5,name:"Gear Spinner",cat:"Fidgets",price:6,emoji:"⚙️"},
+
+{id:6,name:"Flexi Twist",cat:"Fidgets",price:7,emoji:"🌀"}
+
+];
+
+const COLORS=["Red","Blue","White","Black"];
+
+let cart=[];
+let currentFilter="All";
+
+function filter(category,button){
+
+currentFilter=category;
+
+document.querySelectorAll(".filters button")
+.forEach(b=>b.classList.remove("active"));
+
+button.classList.add("active");
+
+render();
+
+}
+
+function render(){
+
+const list=products.filter(p=>
+currentFilter==="All"||p.cat===currentFilter
+);
+
+document.getElementById("products").innerHTML=list.map(p=>`
+
+<div class="product">
+
+<div class="art">${p.emoji}</div>
+
+<h3>${p.name}</h3>
+
+<div class="price">$${p.price.toFixed(2)}</div>
+
+${p.twoColors?`
+
+<label>Bottom Color</label>
+
+<select id="bottomColor${p.id}">
+${COLORS.map(c=>`<option>${c}</option>`).join("")}
+</select>
+
+<label>Top Color</label>
+
+<select id="topColor${p.id}">
+${COLORS.map(c=>`<option>${c}</option>`).join("")}
+</select>
+
+`:`
+
+<label>Choose Color</label>
+
+<select id="color${p.id}">
+${COLORS.map(c=>`<option>${c}</option>`).join("")}
+</select>
+
+`}
+
+<label>Quantity</label>
+
+<select id="qty${p.id}">
+${Array.from({length:10},(_,i)=>
+`<option value="${i+1}">${i+1}</option>`
+).join("")}
+</select>
+
+<button style="width:100%" onclick="add(${p.id})">
+Add to cart
+</button>
+
+</div>
+
+`).join("");
+
+}
+
+function add(id){
+
+const p=products.find(x=>x.id===id);
+
+let color;
+
+if(p.twoColors){
+
+const bottom=document.getElementById("bottomColor"+id).value;
+
+const top=document.getElementById("topColor"+id).value;
+
+color="Bottom: "+bottom+" / Top: "+top;
+
+}else{
+
+color=document.getElementById("color"+id).value;
+
+}
+
+const qty=Number(
+document.getElementById("qty"+id).value
+);
+
+const existing=cart.find(x=>
+x.id===id&&x.color===color
+);
+
+if(existing){
+
+existing.qty+=qty;
+
+}else{
+
+cart.push({...p,color,qty});
+
+}
+
+updateCart();
+
+}
+
+function updateCart(){
+
+document.getElementById("count").textContent=
+cart.reduce((s,x)=>s+x.qty,0);
+
+document.getElementById("items").innerHTML=
+cart.length?cart.map((x,i)=>`
+
+<div class="item">
+
+<div>
+<b>${x.name}</b><br>
+<small>${x.color} · Qty ${x.qty}</small><br>
+$${(x.price*x.qty).toFixed(2)}
+</div>
+
+<div>
+
+<button onclick="changeQty(${i},-1)">−</button>
+
+<button onclick="changeQty(${i},1)">+</button>
+
+<button onclick="removeItem(${i})">✕</button>
+
+</div>
+
+</div>
+
+`).join(""):"Your cart is empty.";
+
+document.getElementById("total").textContent=
+cart.reduce((s,x)=>s+x.price*x.qty,0).toFixed(2);
+
+}
+
+function changeQty(i,n){
+
+cart[i].qty+=n;
+
+if(cart[i].qty<=0){
+cart.splice(i,1);
+}
+
+updateCart();
+
+}
+
+function removeItem(i){
+
+cart.splice(i,1);
+
+updateCart();
+
+}
+
+document.getElementById("orderForm")
+.addEventListener("submit",function(e){
+
+e.preventDefault();
+
+if(!cart.length){
+
+alert("Please add a product first.");
+
+return;
+
+}
+
+const name=document.getElementById("customer").value;
+
+const phone=document.getElementById("customerPhone").value;
+
+const notes=document.getElementById("notes").value;
+
+const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+
+const message=
+
+"NEW LAYERFORGE 3D ORDER\n"+
+
+"Customer: "+name+"\n"+
+
+"Customer phone: "+phone+"\n\n"+
+
+cart.map(x=>
+x.qty+" x "+x.name+
+" / "+x.color+
+" = $"+(x.price*x.qty).toFixed(2)
+).join("\n")+
+
+"\n\nTOTAL: $"+total.toFixed(2)+
+
+"\nPAYMENT: CASH ONLY"+
+
+"\nNotes: "+notes;
+
+const separator=
+/iPhone|iPad|iPod/i.test(navigator.userAgent)?"&":"?";
+
+window.location.href=
+"sms:"+BUSINESS_PHONE+
+separator+"body="+encodeURIComponent(message);
+
+});
+
+render();
+
+updateCart();
+
+</script>
+
+</body>
+</html>
